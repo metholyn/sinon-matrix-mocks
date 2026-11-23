@@ -119,4 +119,46 @@ describe('Matrix test doubles with Sinon', function () {
     });
   });
 
+  describe('Fakes and Spies (sinon.fake, sinon.spy)', function () {
+    it('should solve system using a Fake Matrix object', function () {
+      // System:
+      // 1x + 2y = 5
+      // 0x + 2y = 4 => y = 2, x = 1
+      const grid = [
+        [1, 2, 5],
+        [0, 2, 4]
+      ];
+
+      const fakeMatrix = {
+        get_rows: sinon.fake.returns(2),
+        get_cols: sinon.fake.returns(3),
+        get: sinon.fake((i, j) => grid[i][j]),
+        mull_add: sinon.fake(),
+        swap_with_nonzero_row: sinon.fake(),
+        exists_wrong_row: sinon.fake.returns(false),
+        exists_zero_row: sinon.fake.returns(false)
+      };
+
+      const res = gauss(fakeMatrix);
+      expect(res).to.deep.equal([1, 2]);
+      expect(fakeMatrix.exists_wrong_row).to.have.been.calledOnce;
+      expect(fakeMatrix.exists_zero_row).to.have.been.calledOnce;
+      expect(fakeMatrix.swap_with_nonzero_row).to.not.have.been.called;
+    });
+
+    it('spy on Matrix.set and Matrix.get during matrix setup', function () {
+      const m = new Matrix(2);
+      const setSpy = sinon.spy(m, 'set');
+      const getSpy = sinon.spy(m, 'get');
+
+      m.set(0, 0, 10);
+      m.set(1, 1, 20);
+      const val = m.get(0, 0);
+
+      expect(val).to.equal(10);
+      expect(setSpy).to.have.been.calledTwice;
+      expect(setSpy).to.have.been.calledWithExactly(0, 0, 10);
+      expect(getSpy).to.have.been.calledOnceWithExactly(0, 0);
+    });
+  });
 });
